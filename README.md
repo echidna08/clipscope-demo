@@ -3,6 +3,31 @@
 유튜브 쇼츠 분석 서비스 **클립스코프**(2026년 10월 22일 종료)의 화면을 백엔드 없이 볼 수 있게 만든 데모예요.
 서비스가 마지막으로 수집한 **2026년 10월 22일 21:06(KST)** 데이터를 그대로 찍어 넣었어요.
 
+## 화면
+
+| 랜딩 | 대시보드 |
+|---|---|
+| ![랜딩 첫 화면](docs/screenshots/01-landing-hero.png) | ![대시보드](docs/screenshots/03-dashboard.jpg) |
+
+| Shorts 300 | 채널 분석 |
+|---|---|
+| ![Shorts 300 보드](docs/screenshots/04-shorts-300.jpg) | ![채널 분석](docs/screenshots/07-channel-analysis.jpg) |
+
+| 태그별 인기 | 채널 발견 |
+|---|---|
+| ![태그별 인기](docs/screenshots/05-tag-board.jpg) | ![채널 발견](docs/screenshots/06-discover-channels.jpg) |
+
+| 모바일 랜딩 | 모바일 대시보드 |
+|---|---|
+| ![모바일 랜딩](docs/screenshots/08-mobile-landing.png) | ![모바일 대시보드](docs/screenshots/09-mobile-dashboard.png) |
+
+랜딩 전체 페이지는 [docs/screenshots/02-landing-full.jpg](docs/screenshots/02-landing-full.jpg)에 있어요.
+캡처는 데모를 헤드리스 크롬으로 열어 찍었어요(데스크톱 1440px, 모바일 390px). 일부 채널 프로필 사진은 유튜브에서 주소가 바뀌어 빈칸으로 나와요.
+
+### 주소로 화면 바로 열기
+- `/?view=app&tab=dashboard` · `top` · `tags` · `discover` · `explore` · `activity` · `mypage`
+- `&shot=1`을 붙이면 하단 데모 안내 띠를 숨겨요(캡처용)
+
 ## 실행
 ```bash
 npm install
@@ -14,7 +39,7 @@ npm run build      # dist/ 에 정적 사이트 생성 (어느 정적 호스팅�
 - `src/demo.js`가 앱보다 먼저 실행돼요.
   - 브라우저 시계를 2026-10-22 21:40(KST)에 고정해서 "N시간 전" 같은 표시가 그날 기준으로 나와요.
   - `/api/*` 요청을 가로채 `public/demo-data/`의 JSON으로 돌려줘요.
-- 데모 사용자로 로그인된 상태(Starter 이용권)로 시작해요.
+- 데모 사용자로 로그인된 상태(Starter 이용권, 내 니치 = 드라마)로 시작해요.
 - 화면 아래 검은 띠가 데모라는 걸 알려줘요.
 
 ## 데모에서 되는 것

@@ -44,6 +44,12 @@ const UNSUPPORTED = { error: "데모 버전에서는 이 기능이 동작하지 
 
 export function installDemo() {
   freezeClock();
+  // ?view=app&tab=top 처럼 주소로 앱 화면을 바로 연다(앱은 history.state.view === "app"이면 로그인 사용자를 앱으로 복원한다)
+  const params = new URLSearchParams(window.location.search);
+  if (params.get("view") === "app") {
+    window.history.replaceState({ view: "app", tab: params.get("tab") || "dashboard" }, "");
+  }
+  const hideRibbon = params.get("shot") === "1"; // 스크린샷용
   const realFetch = window.fetch.bind(window);
   const cache = new Map();
   const load = (name) => {
@@ -149,7 +155,8 @@ export function installDemo() {
           scores: c.scores || {},
           analyzedAt: c.analyzedAt,
         }));
-        return jsonResponse({ synced: true, recent, notes: {}, trackedVideos: readStore("demoTracked", []), niche: "" });
+        // 기본 니치는 드라마 — 첫 진입에 니치 선택 창이 화면을 가리지 않게. 대시보드 1면의 "내 니치" 버튼으로 바꿀 수 있다
+        return jsonResponse({ synced: true, recent, notes: {}, trackedVideos: readStore("demoTracked", []), niche: "drama" });
       }
       case "/api/favorites":
         return jsonResponse({ synced: false, channels: [] });
@@ -223,7 +230,7 @@ export function installDemo() {
 
   // 화면 맨 아래 데모 안내 띠 — 결제·로그인 버튼이 안 되는 이유를 미리 알린다
   const mount = () => {
-    if (document.getElementById("demo-ribbon")) return;
+    if (hideRibbon || document.getElementById("demo-ribbon")) return;
     const bar = document.createElement("div");
     bar.id = "demo-ribbon";
     bar.textContent = "데모 · 10월 22일 21:06 수집 데이터 · 결제·로그인·새 분석은 안 돼요";
