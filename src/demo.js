@@ -1,6 +1,7 @@
-// 데모 모드 — 백엔드 없이 2026-10-22 21:40(KST) 시점에 찍어 둔 API 응답(public/demo-data)으로 화면을 그린다.
-// ① 브라우저 시계를 스냅샷 시각에 고정해 "N시간 전" 같은 상대 시간이 그날 기준으로 나오게 하고
+// 데모 모드 — 백엔드 없이 public/demo-data의 예시 데이터(실제 채널·영상 아님)로 화면을 그린다.
+// ① 브라우저 시계를 2026-10-22 21:40(KST)에 고정해 "N시간 전" 같은 상대 시간이 그날 기준으로 나오게 하고
 // ② window.fetch를 가로채 /api/* 요청을 정적 JSON으로 돌려준다. 쓰기 요청은 저장하지 않고 성공만 돌려준다.
+// ③ 예시 데이터의 유튜브 주소는 실제로 없는 주소라, 눌러도 나가지 않게 막고 안내만 띄운다.
 
 export const SNAPSHOT_AT = Date.parse("2026-10-22T12:40:00Z");
 const DATA = `${import.meta.env.BASE_URL}demo-data/`;
@@ -40,7 +41,7 @@ const writeStore = (key, value) => {
 };
 
 const DEMO_USER = { provider: "demo", id: "demo", name: "데모 사용자", email: "", avatar: "" };
-const UNSUPPORTED = { error: "데모 버전에서는 이 기능이 동작하지 않아요. 2026년 10월 22일에 찍어 둔 데이터만 보여드려요." };
+const UNSUPPORTED = { error: "데모 버전에서는 이 기능이 동작하지 않아요. 미리 만들어 둔 예시 데이터만 보여드려요." };
 
 export function installDemo() {
   freezeClock();
@@ -228,12 +229,49 @@ export function installDemo() {
     return route(url, method, body);
   };
 
+  // 예시 데이터의 영상·채널 주소는 실제로 없는 주소다. 눌러도 유튜브로 나가지 않게 막고 안내만 띄운다.
+  const blockExampleLink = (event) => {
+    const link =
+      event.target && event.target.closest && event.target.closest('a[href*="youtube.com/watch"],a[href*="youtube.com/channel/"]');
+    if (!link) return;
+    event.preventDefault();
+    event.stopPropagation();
+    let note = document.getElementById("demo-link-note");
+    if (!note) {
+      note = document.createElement("div");
+      note.id = "demo-link-note";
+      Object.assign(note.style, {
+        position: "fixed",
+        left: "50%",
+        bottom: "48px",
+        transform: "translateX(-50%)",
+        zIndex: "10000",
+        background: "#000",
+        color: "#fff",
+        border: "1px solid #fff",
+        font: "600 13px/1.4 -apple-system, 'Apple SD Gothic Neo', sans-serif",
+        padding: "10px 16px",
+        transition: "opacity .2s",
+        pointerEvents: "none",
+      });
+      document.body.appendChild(note);
+    }
+    note.textContent = "예시 데이터라 실제 유튜브 영상·채널로 연결되지 않아요";
+    note.style.opacity = "1";
+    clearTimeout(note._t);
+    note._t = setTimeout(() => {
+      note.style.opacity = "0";
+    }, 2200);
+  };
+  document.addEventListener("click", blockExampleLink, true);
+  document.addEventListener("auxclick", blockExampleLink, true);
+
   // 화면 맨 아래 데모 안내 띠 — 결제·로그인 버튼이 안 되는 이유를 미리 알린다
   const mount = () => {
     if (hideRibbon || document.getElementById("demo-ribbon")) return;
     const bar = document.createElement("div");
     bar.id = "demo-ribbon";
-    bar.textContent = "데모 · 10월 22일 21:06 수집 데이터 · 결제·로그인·새 분석은 안 돼요";
+    bar.textContent = "데모 · 예시 데이터(실제 채널·영상 아님) · 결제·로그인·새 분석은 안 돼요";
     Object.assign(bar.style, {
       position: "fixed",
       left: "0",
