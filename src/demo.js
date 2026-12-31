@@ -2,6 +2,8 @@
 // ① 브라우저 시계를 2026-10-22 21:40(KST)에 고정해 "N시간 전" 같은 상대 시간이 그날 기준으로 나오게 하고
 // ② window.fetch를 가로채 /api/* 요청을 정적 JSON으로 돌려준다. 쓰기 요청은 저장하지 않고 성공만 돌려준다.
 // ③ 예시 데이터의 유튜브 주소는 실제로 없는 주소라, 눌러도 나가지 않게 막고 안내만 띄운다.
+// ④ 결제하기 링크도 데모에는 받는 페이지가 없어, 눌러도 나가지 않게 막고 안내만 띄운다.
+//   (App.jsx의 결제하기 주소도 /purchase 대신 #purchase-플랜 으로 바꿔, 링크를 따라가는 수집기가 404를 만나지 않게 했다.)
 
 export const SNAPSHOT_AT = Date.parse("2026-10-22T12:40:00Z");
 const DATA = `${import.meta.env.BASE_URL}demo-data/`;
@@ -230,10 +232,14 @@ export function installDemo() {
   };
 
   // 예시 데이터의 영상·채널 주소는 실제로 없는 주소다. 눌러도 유튜브로 나가지 않게 막고 안내만 띄운다.
+  // 결제하기(/purchase)는 서비스 서버가 받던 주소라 데모(정적 호스팅)에서는 404가 된다. 같은 방식으로 막는다.
   const blockExampleLink = (event) => {
     const link =
-      event.target && event.target.closest && event.target.closest('a[href*="youtube.com/watch"],a[href*="youtube.com/channel/"]');
+      event.target &&
+      event.target.closest &&
+      event.target.closest('a[href*="youtube.com/watch"],a[href*="youtube.com/channel/"],a[href^="/purchase"],a[href^="#purchase"]');
     if (!link) return;
+    const isPurchase = /^[/#]purchase/.test(link.getAttribute("href") || "");
     event.preventDefault();
     event.stopPropagation();
     let note = document.getElementById("demo-link-note");
@@ -256,7 +262,9 @@ export function installDemo() {
       });
       document.body.appendChild(note);
     }
-    note.textContent = "예시 데이터라 실제 유튜브 영상·채널로 연결되지 않아요";
+    note.textContent = isPurchase
+      ? "데모라서 결제는 동작하지 않아요 (서비스는 2026.10.22 종료)"
+      : "예시 데이터라 실제 유튜브 영상·채널로 연결되지 않아요";
     note.style.opacity = "1";
     clearTimeout(note._t);
     note._t = setTimeout(() => {

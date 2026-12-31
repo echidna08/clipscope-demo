@@ -3964,7 +3964,7 @@ function TierPricingCard({ tierKey, duration }) {
       {/* 그로블 과도기: 결제하기 → /purchase 진입 페이지(그로블 결제창 연결).
           페이플 실키 설정 후 <PayplePaymentButton planKey={planKey} className="mt-6" />로 복귀 */}
       <a
-        href={`/purchase?plan=${planKey}`}
+        href={`#purchase-${planKey}`}
         className={`brut-display mt-8 block border-2 px-4 py-4 text-center text-base transition ${
           info.recommended
             ? "border-white bg-white text-black hover:border-[#FF3D00] hover:bg-[#FF3D00] hover:text-white"
@@ -8024,7 +8024,7 @@ function SiteFooter({ onIntro, onLegal }) {
             ].map(([key, label]) => (
               <a
                 key={key}
-                href={`/${key}`}
+                href={`#${key}`}
                 className="transition-colors hover:text-[var(--vp-text)]"
                 onClick={(event) => {
                   event.preventDefault();
